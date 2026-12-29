@@ -34,3 +34,22 @@ main > p {
   grid-column: 1 / -1;
   margin: 0;
 }
+
+.star-meter {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
+.star-meter__base {
+  color: #ccc;
+}
+
+.star-meter__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #f5b301;
+}
