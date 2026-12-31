@@ -168,6 +168,20 @@ function App() {
     }
   }
 
+  //Delete books helper function
+  const handleDeleteFromLibrary = async (bookId) => {
+    const res = await fetch(`http://localhost:8000/api/${encodeURIComponent(bookId)}`, {
+      method: 'DELETE',
+  })
+
+  if (!res.ok) {
+    console.error('Could not delete book')
+    return
+  }
+
+  setBooks((prevBooks) => prevBooks.filter((book) => book.id !== bookId))
+}
+
   if (isLoading) return <p>Loading{'.'.repeat(dotCount)}</p>
   if (error) return <p>Error: {error}</p>
 
@@ -208,7 +222,7 @@ function App() {
           {visibleBooks.length === 0 ? (
             <p>No books match "{searchQuery}".</p>
           ) : (
-            <BookCard library={visibleBooks} />
+            <BookCard library={visibleBooks} removeBook={handleDeleteFromLibrary} />
           )}
         </>
       ) : (

@@ -1,5 +1,5 @@
 //this is where we will have our book blueprint layout
-const bookCard = ({ library }) => {
+const bookCard = ({ library , removeBook}) => {
     const getReadStatus = (status) => {
         if (status === true) return "Finished Reading"
         if (status === false) return "Not Finished Reading"
@@ -19,6 +19,9 @@ const bookCard = ({ library }) => {
 
             return (
                 <article key={book.id}>
+                    <button type="button" onClick={() => removeBook (book.id)}>
+                    Remove
+                    </button>
                     <h2>{book.title}</h2>
                     <p>Author: {book.author}</p>
                     <p>Genre: {book.genre}</p>

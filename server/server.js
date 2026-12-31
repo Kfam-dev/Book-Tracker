@@ -45,7 +45,7 @@ function readRequestBody(req) {
 // Helper: lets Vite (different port) talk to this Node server in the browser.
 function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
 }
 
@@ -76,8 +76,8 @@ const server = http.createServer(async (req, res) => {
   // POST /api -> read JSON body from React, append the book, save to books.json, return 201 Created
   if (urlObj.pathname === '/api' && req.method === 'POST') {
     try {
-      const rawBody = await readRequestBody(req)
-      const newBook = JSON.parse(rawBody)
+      const rawBody = await readRequestBody(req) //store JSON data (unfiltered or touched) 
+      const newBook = JSON.parse(rawBody) //break down our JSON data ('rawBody') and store into newBook
 
       if (!newBook || !newBook.title) {
         sendJSONResponse(res, 400, { error: 'Book title is required' })
@@ -96,6 +96,26 @@ const server = http.createServer(async (req, res) => {
       sendJSONResponse(res, 201, bookWithId)
     } catch {
       sendJSONResponse(res, 400, { error: 'Invalid JSON body' })
+    }
+    return
+  }
+
+// DELETE /api/:id -> remove one book from books.json
+  if (req.method === 'DELETE' && urlObj.pathname.startsWith('/api/')) {
+    try {
+      const id = decodeURIComponent(urlObj.pathname.slice('/api/'.length))
+      const books = await loadBooks()
+      const nextBooks = books.filter((book) => String(book.id) !== id)
+
+      if (nextBooks.length === books.length) {
+        sendJSONResponse(res, 404, { error: 'Book not found' })
+        return
+      }
+
+      await saveBooks(nextBooks)
+      sendJSONResponse(res, 200, { deletedId: id })
+    } catch {
+      sendJSONResponse(res, 500, { error: 'Failed to delete book' })
     }
     return
   }
